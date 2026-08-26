@@ -1,0 +1,126 @@
+2026-04-25 12:45:08,778 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.tflite. Falling back to default 'hey jarvis'
+2026-04-25 12:45:08,779 | ERROR    | core.listener | Failed to load openWakeWord model: [ONNXRuntimeError] : 3 : NO_SUCHFILE : Load model from /home/hamza/Desktop/Projeler/HeyGemma/hey-gemma/venv/lib/python3.12/site-packages/openwakeword/resources/models/hey_jarvis_v0.1.onnx failed:Load model /home/hamza/Desktop/Projeler/HeyGemma/hey-gemma/venv/lib/python3.12/site-packages/openwakeword/resources/models/hey_jarvis_v0.1.onnx failed. File doesn't exist
+2026-04-25 12:54:01,456 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.tflite. Falling back to default 'hey jarvis'
+2026-04-25 12:54:01,456 | ERROR    | core.listener | Failed to load openWakeWord model: [ONNXRuntimeError] : 1 : FAIL : Load model from /home/hamza/Desktop/Projeler/HeyGemma/hey-gemma/venv/lib/python3.12/site-packages/openwakeword/resources/models/hey_jarvis_v0.1.onnx failed:/onnxruntime_src/onnxruntime/core/graph/model.cc:166 onnxruntime::Model::Model(onnx::ModelProto&&, const onnxruntime::PathString&, const onnxruntime::IOnnxRuntimeOpSchemaRegistryList*, const onnxruntime::logging::Logger&, const onnxruntime::ModelOptions&) ModelProto does not have a graph.
+
+2026-04-25 13:05:38,859 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.tflite. Falling back to default 'hey jarvis'
+2026-04-25 13:05:39,039 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:05:39,057 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:06:01,069 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:06:13,421 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.tflite. Falling back to default 'hey jarvis'
+2026-04-25 13:06:13,596 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:06:13,613 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:06:19,500 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:08:21,830 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.tflite. Falling back to default 'hey jarvis'
+2026-04-25 13:08:22,011 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:08:22,028 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:08:27,800 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:08:38,931 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.tflite. Falling back to default 'hey jarvis'
+2026-04-25 13:08:39,105 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:08:39,121 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:08:53,955 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:08:54,828 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.tflite. Falling back to default 'hey jarvis'
+2026-04-25 13:08:55,001 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:08:55,020 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:08:58,946 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:09:03,092 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.tflite. Falling back to default 'hey jarvis'
+2026-04-25 13:09:03,266 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:09:03,284 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:09:24,333 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:13:21,277 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.tflite. Falling back to default 'hey jarvis'
+2026-04-25 13:13:21,450 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:13:21,815 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:13:42,175 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:13:50,281 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.tflite. Falling back to default 'hey jarvis'
+2026-04-25 13:13:50,467 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:13:50,484 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:14:34,954 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:17:10,116 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:17:10,293 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:17:10,312 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:17:55,872 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:20:43,430 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:20:43,610 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:20:43,629 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:20:44,551 | INFO     | core.listener | Wake word detected! Score: 0.164 (threshold: 0.15)
+2026-04-25 13:20:49,645 | INFO     | core.transcriber | Loading faster-whisper model 'medium' on cpu...
+2026-04-25 13:20:50,191 | INFO     | httpx | HTTP Request: GET https://huggingface.co/api/models/Systran/faster-whisper-medium/revision/main "HTTP/1.1 200 OK"
+2026-04-25 13:20:50,363 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/Systran/faster-whisper-medium/resolve/08e178d48790749d25932bbc082711ddcfdfbc4f/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-25 13:20:50,386 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Systran/faster-whisper-medium/08e178d48790749d25932bbc082711ddcfdfbc4f/config.json "HTTP/1.1 200 OK"
+2026-04-25 13:20:50,411 | INFO     | httpx | HTTP Request: GET https://huggingface.co/api/resolve-cache/models/Systran/faster-whisper-medium/08e178d48790749d25932bbc082711ddcfdfbc4f/config.json "HTTP/1.1 200 OK"
+2026-04-25 13:20:50,474 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/Systran/faster-whisper-medium/resolve/08e178d48790749d25932bbc082711ddcfdfbc4f/model.bin "HTTP/1.1 302 Found"
+2026-04-25 13:20:50,474 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/Systran/faster-whisper-medium/resolve/08e178d48790749d25932bbc082711ddcfdfbc4f/tokenizer.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-25 13:20:50,475 | WARNING  | huggingface_hub.utils._http | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-04-25 13:20:50,478 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/Systran/faster-whisper-medium/resolve/08e178d48790749d25932bbc082711ddcfdfbc4f/vocabulary.txt "HTTP/1.1 307 Temporary Redirect"
+2026-04-25 13:20:50,497 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Systran/faster-whisper-medium/08e178d48790749d25932bbc082711ddcfdfbc4f/tokenizer.json "HTTP/1.1 200 OK"
+2026-04-25 13:20:50,498 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Systran/faster-whisper-medium/08e178d48790749d25932bbc082711ddcfdfbc4f/vocabulary.txt "HTTP/1.1 200 OK"
+2026-04-25 13:20:50,521 | INFO     | httpx | HTTP Request: GET https://huggingface.co/api/resolve-cache/models/Systran/faster-whisper-medium/08e178d48790749d25932bbc082711ddcfdfbc4f/vocabulary.txt "HTTP/1.1 200 OK"
+2026-04-25 13:20:50,551 | INFO     | httpx | HTTP Request: GET https://huggingface.co/api/resolve-cache/models/Systran/faster-whisper-medium/08e178d48790749d25932bbc082711ddcfdfbc4f/tokenizer.json "HTTP/1.1 200 OK"
+2026-04-25 13:20:50,671 | INFO     | httpx | HTTP Request: GET https://huggingface.co/api/models/Systran/faster-whisper-medium/xet-read-token/08e178d48790749d25932bbc082711ddcfdfbc4f "HTTP/1.1 200 OK"
+2026-04-25 13:22:17,971 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:27:23,200 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:27:23,377 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:27:23,395 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:28:11,255 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:28:17,592 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:28:17,765 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:28:17,783 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:28:18,803 | INFO     | core.listener | Wake word detected! Score: 0.185 (threshold: 0.15)
+2026-04-25 13:28:23,903 | INFO     | core.transcriber | Loading faster-whisper model 'small' on cpu...
+2026-04-25 13:28:24,446 | INFO     | httpx | HTTP Request: GET https://huggingface.co/api/models/Systran/faster-whisper-small/revision/main "HTTP/1.1 200 OK"
+2026-04-25 13:28:25,487 | INFO     | core.transcriber | faster-whisper model loaded successfully.
+2026-04-25 13:28:25,488 | INFO     | faster_whisper | Processing audio with duration 00:05.000
+2026-04-25 13:28:41,118 | ERROR    | core.nlu.llm_engine | Error during LLM match: timed out
+2026-04-25 13:28:41,164 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:28:43,984 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:28:44,160 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:28:44,179 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:29:24,284 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:29:25,096 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:29:25,265 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:29:25,285 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:29:29,787 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:29:30,303 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:29:30,464 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:29:30,480 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:29:31,490 | INFO     | core.listener | Wake word detected! Score: 0.177 (threshold: 0.15)
+2026-04-25 13:29:36,505 | INFO     | core.transcriber | Loading faster-whisper model 'small' on cpu...
+2026-04-25 13:29:36,737 | INFO     | httpx | HTTP Request: GET https://huggingface.co/api/models/Systran/faster-whisper-small/revision/main "HTTP/1.1 200 OK"
+2026-04-25 13:29:38,379 | INFO     | core.transcriber | faster-whisper model loaded successfully.
+2026-04-25 13:29:38,380 | INFO     | faster_whisper | Processing audio with duration 00:05.000
+2026-04-25 13:29:49,677 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:29:50,718 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:29:50,908 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:29:50,923 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:29:53,250 | ERROR    | core.nlu.llm_engine | Error during LLM match: timed out
+2026-04-25 13:30:09,920 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:30:13,511 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:30:13,683 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:30:13,698 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:30:14,869 | INFO     | core.listener | Wake word detected! Score: 0.150 (threshold: 0.15)
+2026-04-25 13:30:19,876 | INFO     | core.transcriber | Loading faster-whisper model 'small' on cpu...
+2026-04-25 13:30:20,088 | INFO     | httpx | HTTP Request: GET https://huggingface.co/api/models/Systran/faster-whisper-small/revision/main "HTTP/1.1 200 OK"
+2026-04-25 13:30:21,016 | INFO     | core.transcriber | faster-whisper model loaded successfully.
+2026-04-25 13:30:21,016 | INFO     | faster_whisper | Processing audio with duration 00:05.000
+2026-04-25 13:30:28,389 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:37:29,123 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:37:29,302 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:37:29,318 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:37:30,600 | INFO     | core.listener | Wake word detected! Score: 0.268 (threshold: 0.25)
+2026-04-25 13:37:35,609 | INFO     | core.transcriber | Loading faster-whisper model 'small' on cpu...
+2026-04-25 13:37:37,911 | INFO     | httpx | HTTP Request: GET https://huggingface.co/api/models/Systran/faster-whisper-small/revision/main "HTTP/1.1 200 OK"
+2026-04-25 13:37:38,904 | INFO     | core.transcriber | faster-whisper model loaded successfully.
+2026-04-25 13:37:38,904 | INFO     | faster_whisper | Processing audio with duration 00:05.000
+2026-04-25 13:37:50,350 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:37:51,767 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:37:51,944 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:37:51,969 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:37:55,198 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:37:55,607 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:37:55,792 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:37:55,808 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:37:56,139 | INFO     | core.listener | Wake word listener stopped.
+2026-04-25 13:37:56,678 | WARNING  | core.listener | Wake word model not found: assets/models/hey_gemma.onnx. Falling back to default 'hey jarvis'
+2026-04-25 13:37:56,861 | INFO     | core.pipeline | Pipeline başlatıldı. Dinleniyor...
+2026-04-25 13:37:56,876 | INFO     | core.listener | Wake word listener started.
+2026-04-25 13:38:12,713 | INFO     | core.listener | Wake word listener stopped.

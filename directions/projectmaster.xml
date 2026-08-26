@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectmaster>
+
+  <!-- ════════════════════════════════════════════════════════════
+       HEY GEMMA — Sesli Masaüstü Asistan
+       Proje Tanıtım & Ana Referans Belgesi
+       ════════════════════════════════════════════════════════════ -->
+
+  <project>
+    <name>Hey Gemma</name>
+    <version>0.1.0</version>
+    <codename>AURORA</codename>
+    <license>MIT</license>
+    <target_os>Linux (Ubuntu 22.04+ / Debian 11+)</target_os>
+    <primary_language>Python 3.11+</primary_language>
+    <long_term_goal>Açık kaynak topluluk projesi; herkes fork edip kendi asistanını oluşturabilsin</long_term_goal>
+  </project>
+
+  <!-- ─── TANIM ─────────────────────────────────────────────── -->
+  <description>
+    Hey Gemma; kullanıcının sesi ile masaüstünü tam anlamıyla kontrol etmesini sağlayan,
+    tamamen offline çalışabilen, açık kaynaklı bir sesli masaüstü asistan sistemidir.
+    "Hey Gemma" uyandırma sözcüğünü (wake word) duyduğu anda aktif hale gelir,
+    kullanıcının Türkçe veya İngilizce komutunu yerel STT motoru ile metne çevirir,
+    akıllı bir NLU katmanında yorumlar ve ilgili işlemi (uygulama açma, web araması,
+    dosya yönetimi, sistem ayarları) doğrudan gerçekleştirir.
+    Tüm süreç internet bağlantısı gerektirmez; kullanıcı verisi hiçbir buluta gitmez.
+  </description>
+
+  <!-- ─── AMAÇ ──────────────────────────────────────────────── -->
+  <purpose>
+    <item>Bilgisayarla etkileşimi fareye ve klavyeye bağlı olmaktan kurtarmak</item>
+    <item>Hangi uygulamanın hangi isimde kayıtlı olduğunu bilmeden sezgisel komutlarla çalışmak</item>
+    <item>Yerel LLM gücünü günlük masaüstü otomasyonuyla birleştirmek</item>
+    <item>Açık kaynak, genişletilebilir, topluluk dostu bir temel oluşturmak</item>
+  </purpose>
+
+  <!-- ─── TEMEL ÖZELLİKLER ──────────────────────────────────── -->
+  <features>
+
+    <feature id="F01" priority="1" status="MVP">
+      <name>Wake Word Algılama</name>
+      <description>
+        openWakeWord kütüphanesi ile sürekli mikrofon dinlemesi.
+        "Hey Gemma" ifadesi duyulduğunda pipeline tetiklenir.
+        Yanlış pozitif oranı yapılandırılabilir threshold ile kontrol edilir.
+      </description>
+      <tech>openWakeWord, PyAudio / sounddevice</tech>
+    </feature>
+
+    <feature id="F02" priority="1" status="MVP">
+      <name>Offline Ses Tanıma (STT)</name>
+      <description>
+        faster-whisper (CTranslate2 tabanlı) ile GPU/CPU'da yerel transkripsiyon.
+        Türkçe ve İngilizce karma kullanım desteklenir.
+        Model boyutu (tiny → large-v3) kullanıcı tarafından ayarlanabilir.
+      </description>
+      <tech>faster-whisper, CTranslate2</tech>
+    </feature>
+
+    <feature id="F03" priority="1" status="MVP">
+      <name>Hibrit NLU Motoru</name>
+      <description>
+        İki katmanlı komut anlama sistemi:
+        1. Kural Motoru (RuleEngine): Deterministik regex + keyword eşleşmesi.
+           Basit ve sık kullanılan komutlar için (uygulama aç, URL aç vb.) tercih edilir.
+           Yanıt süresi &lt; 10ms.
+        2. LLM Motoru (LLMEngine): Ollama üzerinde yerel Gemma/Llama modeli.
+           Belirsiz, karmaşık veya öğrenilmemiş komutlar için devreye girer.
+           Router, confidence skoru ve komut karmaşıklığına göre motor seçer.
+      </description>
+      <tech>regex, rapidfuzz, ollama-python</tech>
+    </feature>
+
+    <feature id="F04" priority="1" status="MVP">
+      <name>Uygulama Yöneticisi</name>
+      <description>
+        Uygulama açma ve kapatma işlemleri.
+        Önce apps.json config'e bakar (kullanıcı tanımlı isimler ve yollar).
+        Bulamazsa which, find, locate komutlarıyla sistemi tarar.
+        Birden fazla uygulama eş zamanlı başlatılabilir ("...ve..." pattern).
+      </description>
+      <tech>subprocess, shutil.which, pathlib</tech>
+    </feature>
+
+    <feature id="F05" priority="1" status="MVP">
+      <name>Web &amp; Tarayıcı Kontrolü</name>
+      <description>
+        Google Chrome'u hedef URL ile açar.
+        Arama komutları URL encode edilerek doğrudan ilgili siteye yönlendirilir.
+        Desteklenen siteler: Google, YouTube, GitHub, Wikipedia ve kullanıcı tanımlı siteler.
+        Selenium/Playwright gerekmez; webbrowser + subprocess ile hafif çözüm.
+      </description>
+      <tech>webbrowser, subprocess, urllib.parse</tech>
+    </feature>
+
+    <feature id="F06" priority="2" status="MVP">
+      <name>Dosya &amp; Klasör İşlemleri</name>
+      <description>
+        Dosya açma, klasör gezgininde açma, metin dosyası oluşturma gibi temel işlemler.
+        xdg-open ile sistem varsayılan uygulamasına yönlendirme.
+      </description>
+      <tech>subprocess (xdg-open), pathlib, os</tech>
+    </feature>
+
+    <feature id="F07" priority="2" status="MVP">
+      <name>Sistem Ayarları Kontrolü</name>
+      <description>
+        Ses seviyesi artırma/azaltma/susturma (pactl / amixer).
+        Ekran parlaklığı (xrandr / brightnessctl).
+        Ekran kilitleme (xdg-screensaver / loginctl).
+      </description>
+      <tech>subprocess, pactl, brightnessctl</tech>
+    </feature>
+
+    <feature id="F08" priority="1" status="MVP">
+      <name>Desktop Bildirim Sistemi</name>
+      <description>
+        Her komutun başarı/hata durumu notify-send ile toast bildirim olarak gösterilir.
+        Bildirim süresi ve önemi (urgency) komut tipine göre belirlenir.
+        Hata durumunda hem bildirim hem de log'a yazılır.
+      </description>
+      <tech>plyer, subprocess (notify-send)</tech>
+    </feature>
+
+    <feature id="F09" priority="1" status="MVP">
+      <name>Tam Masaüstü Dashboard (UI)</name>
+      <description>
+        PyQt6 tabanlı ana kontrol paneli.
+        Sekmeler: Genel Durum, Uygulama Yönetimi, Komut Editörü, Log Görüntüleyici, Ayarlar.
+        Görsel arayüzden uygulama ve komut ekleme/düzenleme/silme.
+        Asistanı başlat/durdur kontrolü.
+        Karanlık tema (dark mode) varsayılan.
+      </description>
+      <tech>PyQt6</tech>
+    </feature>
+
+    <feature id="F10" priority="2" status="MVP">
+      <name>Komut Geçmişi &amp; Loglama</name>
+      <description>
+        Her komut; zaman damgası, transkript, yorumlanan intent, executor sonucu
+        ve hata varsa detayıyla birlikte logs/history.jsonl dosyasına kaydedilir.
+        UI'daki Log Görüntüleyici bu dosyayı filtreli şekilde sunar.
+      </description>
+      <tech>Python logging, JSON Lines formatı</tech>
+    </feature>
+
+    <feature id="F11" priority="3" status="POST_MVP">
+      <name>Sistem Başlangıcında Otomatik Başlatma</name>
+      <description>
+        systemd user service olarak kurulur (~/.config/systemd/user/).
+        setup.py veya install.sh ile tek komutla aktif edilir.
+      </description>
+      <tech>systemd user service, setup script</tech>
+    </feature>
+
+    <feature id="F12" priority="3" status="POST_MVP">
+      <name>Çoklu Monitör Desteği (Extensible)</name>
+      <description>
+        Şu an tek ekran varsayımıyla çalışır.
+        Mimari, ileride monitör seçimi eklemeye hazır tutulur.
+      </description>
+    </feature>
+
+  </features>
+
+  <!-- ─── TEKNOLOJİ YIĞINI ──────────────────────────────────── -->
+  <tech_stack>
+    <layer name="Wake Word">openWakeWord 0.6+</layer>
+    <layer name="Audio I/O">sounddevice + numpy</layer>
+    <layer name="STT">faster-whisper (model: medium veya large-v3)</layer>
+    <layer name="NLU Rule">re (regex) + rapidfuzz (fuzzy matching)</layer>
+    <layer name="NLU LLM">Ollama Python Client + Gemma2:9b (varsayılan)</layer>
+    <layer name="Executor">subprocess, webbrowser, pathlib, pactl, xdg-open</layer>
+    <layer name="UI">PyQt6 6.7+</layer>
+    <layer name="Notifications">plyer + subprocess (notify-send)</layer>
+    <layer name="Config">JSON (apps.json, commands.json, settings.json)</layer>
+    <layer name="Logging">Python logging + JSON Lines</layer>
+    <layer name="Test">pytest + pytest-qt</layer>
+    <layer name="Packaging">pip + venv + systemd user service</layer>
+  </tech_stack>
+
+  <!-- ─── KULLANICI HİKAYELERİ (MVP) ───────────────────────── -->
+  <user_stories>
+    <story id="US01">"Hey Gemma, Chrome'u aç" → Chrome başlatılır, bildirim gösterilir</story>
+    <story id="US02">"Hey Gemma, Google'dan yapay zeka aramasını yap" → Chrome'da google.com/search?q=yapay+zeka açılır</story>
+    <story id="US03">"Hey Gemma, YouTube'dan lofi aramasını yap" → Chrome'da youtube.com/results?search_query=lofi açılır</story>
+    <story id="US04">"Hey Gemma, Terminal ve Dosya Yöneticisi'ni aç" → İkisi eş zamanlı başlatılır</story>
+    <story id="US05">"Hey Gemma, sesi kapat" → pactl ile mute yapılır</story>
+    <story id="US06">"Hey Gemma, sesi yüzde elliye ayarla" → pactl ile 50% ayarlanır</story>
+    <story id="US07">"Hey Gemma, İndirilenler klasörünü aç" → Nautilus/Dolphin ~/Downloads klasöründe açılır</story>
+    <story id="US08">Kullanıcı, dashboard'dan "Antigravity" adında özel bir uygulama ekler; "Hey Gemma, Antigravity'yi aç" deyince çalışır</story>
+  </user_stories>
+
+  <!-- ─── KISITLAMALAR ───────────────────────────────────────── -->
+  <constraints>
+    <constraint>İnternet bağlantısı gerektirmez (core pipeline tamamen offline)</constraint>
+    <constraint>Kullanıcı verisi buluta gönderilmez</constraint>
+    <constraint>Selenium/Playwright kullanılmaz; web otomasyonu URL tabanlıdır</constraint>
+    <constraint>Güvenlik/kimlik doğrulama MVP kapsamı dışındadır</constraint>
+    <constraint>Çoklu monitör desteği POST_MVP'dir ancak mimari buna hazır olmalıdır</constraint>
+  </constraints>
+
+  <!-- ─── BAŞARI KRİTERLERİ ─────────────────────────────────── -->
+  <success_criteria>
+    <criterion>Wake word yanlış pozitif oranı &lt; %2</criterion>
+    <criterion>Türkçe STT kelime doğruluğu &gt; %90 (faster-whisper medium)</criterion>
+    <criterion>Kural motoru komut yorumlama süresi &lt; 50ms</criterion>
+    <criterion>Uygulama açma toplam gecikme (wake word → uygulama açık) &lt; 3sn</criterion>
+    <criterion>Dashboard sorunsuz açılır ve tüm sekmeleri çalışır</criterion>
+    <criterion>Tüm MVP kullanıcı hikayeleri (US01–US08) çalışır</criterion>
+  </success_criteria>
+
+</projectmaster>

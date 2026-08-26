@@ -1,0 +1,6 @@
+{
+  "chrome": "/usr/bin/google-chrome",
+  "terminal": "/usr/bin/gnome-terminal",
+  "dosya yöneticisi": "/usr/bin/nautilus",
+  "code": "/usr/bin/code"
+}

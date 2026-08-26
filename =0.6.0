@@ -1,0 +1,5 @@
+Collecting openWakeWord
+  Using cached openwakeword-0.6.0-py3-none-any.whl.metadata (29 kB)
+Downloading openwakeword-0.6.0-py3-none-any.whl (60 kB)
+Installing collected packages: openWakeWord
+Successfully installed openWakeWord-0.6.0

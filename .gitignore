@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+venv/
+logs/*.jsonl
+assets/models/*.tflite

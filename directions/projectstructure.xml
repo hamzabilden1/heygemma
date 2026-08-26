@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectstructure>
+
+  <!-- ════════════════════════════════════════════════════════════
+       HEY GEMMA — Proje Mimarisi & Yapı Belgesi
+       ════════════════════════════════════════════════════════════ -->
+
+  <!-- ─── KLASÖR YAPISI ────────────────────────────────────────── -->
+  <folder_structure>
+<![CDATA[
+hey-gemma/
+│
+├── main.py                        # Giriş noktası: pipeline ve UI'ı başlatır
+├── requirements.txt               # Tüm Python bağımlılıkları (sürümlerle)
+├── requirements-dev.txt           # Test/lint araçları
+├── setup.py                       # Kurulum scripti (systemd servisi de kurar)
+├── install.sh                     # Tek satır kurulum scripti
+├── README.md
+├── .env.example                   # Opsiyonel ortam değişkenleri örneği
+├── .gitignore
+│
+├── config/                        # Kullanıcı yapılandırmaları (runtime'da değiştirilebilir)
+│   ├── apps.json                  # Uygulama kayıt defteri {alias: path}
+│   ├── commands.json              # Özel kural tabanlı komutlar
+│   ├── sites.json                 # Desteklenen web siteleri ve URL şablonları
+│   └── settings.json              # Global ayarlar (model boyutu, threshold, dil vs.)
+│
+├── core/                          # İş mantığı — UI bağımsız
+│   ├── __init__.py
+│   │
+│   ├── pipeline.py                # Ana orkestratör: wake→STT→NLU→executor
+│   ├── listener.py                # Wake word dinleyici (openWakeWord)
+│   ├── transcriber.py             # STT (faster-whisper)
+│   │
+│   ├── nlu/                       # Natural Language Understanding katmanı
+│   │   ├── __init__.py
+│   │   ├── router.py              # Motor seçici: rule_engine mi, llm_engine mi?
+│   │   ├── rule_engine.py         # Regex + fuzzy matching ile komut yorumlama
+│   │   ├── llm_engine.py          # Ollama entegrasyonu
+│   │   └── intent_models.py       # Intent ve Slot dataclass'ları
+│   │
+│   ├── executor/                  # Komutları gerçek dünyaya uygulayan katman
+│   │   ├── __init__.py
+│   │   ├── base.py                # ExecutorBase abstract class
+│   │   ├── app_manager.py         # Uygulama aç/kapat
+│   │   ├── web_manager.py         # URL tabanlı web kontrolü
+│   │   ├── file_manager.py        # Dosya/klasör işlemleri
+│   │   └── system_manager.py      # Ses, parlaklık, kilit
+│   │
+│   ├── app_scanner.py             # Sistemdeki uygulamaları taran yardımcı
+│   └── notifier.py                # Masaüstü bildirimleri (plyer / notify-send)
+│
+├── ui/                            # PyQt6 arayüz modülleri
+│   ├── __init__.py
+│   ├── main_window.py             # Ana pencere, sekme yöneticisi
+│   ├── widgets/
+│   │   ├── status_widget.py       # Asistan durumu (dinliyor/bekleme/işleniyor)
+│   │   ├── app_editor_widget.py   # Uygulama ekle/düzenle/sil tablosu
+│   │   ├── command_editor_widget.py # Özel komut kuralı ekle/düzenle
+│   │   ├── log_viewer_widget.py   # Komut geçmişi görüntüleyici
+│   │   └── settings_widget.py     # Genel ayarlar formu
+│   └── styles/
+│       └── dark_theme.qss         # Qt stil sayfası (karanlık tema)
+│
+├── utils/                         # Yardımcı modüller
+│   ├── __init__.py
+│   ├── logger.py                  # Merkezi logger kurulumu
+│   ├── config_manager.py          # JSON config okuma/yazma
+│   └── helpers.py                 # Genel yardımcı fonksiyonlar
+│
+├── assets/
+│   ├── icon.png                   # Sistem tepsisi / pencere ikonu
+│   ├── icon.svg
+│   └── models/                    # openWakeWord model dosyaları (.tflite)
+│       └── hey_gemma.tflite       # (veya önceden eğitilmiş model)
+│
+├── logs/
+│   ├── .gitkeep
+│   └── history.jsonl              # Komut geçmişi (JSON Lines, runtime'da oluşturulur)
+│
+├── tests/
+│   ├── __init__.py
+│   ├── conftest.py
+│   ├── test_rule_engine.py
+│   ├── test_nlu_router.py
+│   ├── test_app_manager.py
+│   ├── test_web_manager.py
+│   ├── test_system_manager.py
+│   └── test_config_manager.py
+│
+└── scripts/
+    ├── install_systemd.sh         # systemd user service kurulumu
+    └── scan_apps.py               # Bağımsız sistem tarama scripti
+]]>
+  </folder_structure>
+
+  <!-- ─── MİMARİ: VERİ AKIŞI ────────────────────────────────── -->
+  <architecture>
+
+    <pipeline_flow>
+      <step order="1" module="core/listener.py">
+        Mikrofon sürekli okunur (sounddevice stream).
+        openWakeWord her audio chunk'ı değerlendirir.
+        Score &gt; threshold ise WAKE EVENT üretilir.
+      </step>
+      <step order="2" module="core/pipeline.py">
+        WAKE EVENT → bildirim (opsiyonel ses/görsel) → transkripsiyon başlar.
+      </step>
+      <step order="3" module="core/transcriber.py">
+        Sonraki N saniye (varsayılan: 5sn) ses kaydedilir.
+        faster-whisper ile metne çevrilir.
+        Çıktı: raw_text (str)
+      </step>
+      <step order="4" module="core/nlu/router.py">
+        raw_text → Router'a verilir.
+        Router önce RuleEngine'i dener.
+        RuleEngine confidence &lt; 0.7 ise LLMEngine devreye girer.
+        Çıktı: Intent nesnesi {intent_type, slots, confidence}
+      </step>
+      <step order="5" module="core/executor/">
+        Intent tipine göre doğru Executor seçilir.
+        Executor işlemi gerçekleştirir.
+        Çıktı: ExecutorResult {success, message, error}
+      </step>
+      <step order="6" module="core/notifier.py">
+        ExecutorResult → masaüstü bildirimi.
+        Sonuç logs/history.jsonl'e yazılır.
+        UI log viewer güncellenir (Qt signal ile).
+      </step>
+    </pipeline_flow>
+
+    <layer_separation>
+      <rule>core/ modülleri PyQt6 import etmez. UI bağımsızdır.</rule>
+      <rule>ui/ modülleri yalnızca core/ API'sını kullanır, doğrudan subprocess çağırmaz.</rule>
+      <rule>executor/ modülleri NLU'ya bağımlı değildir; saf fonksiyonlar alır.</rule>
+      <rule>config/ dosyaları runtime'da değiştirilebilir; uygulama yeniden başlatılmadan yüklenir.</rule>
+    </layer_separation>
+
+    <communication>
+      <method>
+        Pipeline → UI: Qt Signals/Slots mekanizması.
+        PipelineWorker bir QThread üzerinde çalışır.
+        Sinyaller: on_wake, on_transcript, on_intent, on_result, on_error
+      </method>
+      <method>
+        UI → Pipeline: stop/start/pause metodları ile doğrudan çağrı.
+      </method>
+    </communication>
+
+  </architecture>
+
+  <!-- ─── KONFİGÜRASYON ŞEMALARI ────────────────────────────── -->
+  <config_schemas>
+
+    <schema file="config/settings.json">
+<![CDATA[
+{
+  "wake_word": {
+    "model_path": "assets/models/hey_gemma.tflite",
+    "threshold": 0.5,
+    "vad_threshold": 0.3
+  },
+  "stt": {
+    "model_size": "medium",
+    "language": "auto",
+    "device": "cpu",
+    "compute_type": "int8"
+  },
+  "nlu": {
+    "rule_confidence_threshold": 0.70,
+    "llm_model": "gemma2:9b",
+    "llm_timeout_seconds": 10
+  },
+  "browser": {
+    "default": "google-chrome",
+    "fallback": "xdg-open"
+  },
+  "notifications": {
+    "enabled": true,
+    "timeout_ms": 3000,
+    "urgency": "normal"
+  },
+  "ui": {
+    "theme": "dark",
+    "start_minimized": false
+  },
+  "logging": {
+    "level": "INFO",
+    "max_history_entries": 10000
+  }
+}
+]]>
+    </schema>
+
+    <schema file="config/apps.json">
+<![CDATA[
+{
+  "chrome": "/usr/bin/google-chrome",
+  "terminal": "/usr/bin/gnome-terminal",
+  "dosya yöneticisi": "/usr/bin/nautilus",
+  "code": "/usr/bin/code",
+  "antigravity": "/opt/antigravity/antigravity.sh"
+}
+]]>
+    </schema>
+
+    <schema file="config/sites.json">
+<![CDATA[
+{
+  "google":    "https://www.google.com/search?q={query}",
+  "youtube":   "https://www.youtube.com/results?search_query={query}",
+  "github":    "https://github.com/search?q={query}",
+  "wikipedia": "https://tr.wikipedia.org/wiki/Special:Search?search={query}",
+  "maps":      "https://www.google.com/maps/search/{query}"
+}
+]]>
+    </schema>
+
+    <schema file="logs/history.jsonl">
+<![CDATA[
+// Her satır bir JSON objesidir (JSON Lines formatı)
+{
+  "timestamp": "2025-04-25T14:32:01.123456",
+  "raw_text": "Chrome'u aç",
+  "intent": {"type": "open_app", "slots": {"app": "chrome"}, "engine": "rule", "confidence": 0.95},
+  "result": {"success": true, "message": "chrome başlatıldı", "error": null},
+  "duration_ms": 312
+}
+]]>
+    </schema>
+
+  </config_schemas>
+
+  <!-- ─── MODÜLERLIK KURALLARI ──────────────────────────────── -->
+  <modularity_rules>
+    <rule id="M01">
+      Her executor, base.py'daki ExecutorBase'i miras alır ve execute(intent) metodunu uygular.
+      Yeni bir executor eklemek için: executor/ altına yeni dosya oluştur, router'a kaydet.
+    </rule>
+    <rule id="M02">
+      NLU motorları router.py üzerinden polimorfik şekilde çağrılır.
+      Yeni bir motor eklemek için: nlu/ altına yeni dosya, BaseNLUEngine'i miras al.
+    </rule>
+    <rule id="M03">
+      config/ dizinindeki JSON dosyaları tek kaynak of truth'tur.
+      Hiçbir modül hardcode değer kullanmaz; her değer config_manager üzerinden gelir.
+    </rule>
+    <rule id="M04">
+      UI widget'ları bağımsız ve tekrar kullanılabilirdir.
+      Her widget kendi veri modelini dışarıdan alır, içerde üretmez.
+    </rule>
+    <rule id="M05">
+      Tüm async/thread işlemleri PipelineWorker (QThread) üzerinde yürür.
+      Main thread yalnızca UI render eder; bloke olmaz.
+    </rule>
+  </modularity_rules>
+
+  <!-- ─── KOD YAZMA ANLAYİŞİ ────────────────────────────────── -->
+  <coding_philosophy>
+    <principle id="P01">
+      <n>Açıklık Önce</n>
+      Kod, ne yaptığını ismiyle anlatan fonksiyon/değişken adlarıyla yazılır.
+      Kısaltmalardan kaçınılır. open_application() ✓ — op_app() ✗
+    </principle>
+    <principle id="P02">
+      <n>Tek Sorumluluk</n>
+      Her modül, sınıf ve fonksiyon tek bir şeyi yapar.
+      transcriber.py sadece sesi metne çevirir; başka hiçbir şey yapmaz.
+    </principle>
+    <principle id="P03">
+      <n>Hata Yönetimi Zorunludur</n>
+      Her subprocess çağrısı, dosya işlemi ve ağ işlemi try/except bloğuna sarılır.
+      Sessiz başarısızlık (silent failure) yasaktır. Hata her zaman loglanır ve bildirilir.
+    </principle>
+    <principle id="P04">
+      <n>Type Hints Her Yerde</n>
+      Tüm fonksiyon imzaları type hint içerir.
+      Dataclass'lar karmaşık veri yapıları için kullanılır.
+    </principle>
+    <principle id="P05">
+      <n>Config Over Code</n>
+      Kullanıcının özelleştireceği her değer config dosyasına taşınır.
+      Uygulama yeniden derlenmeden yapılandırılabilir olmalıdır.
+    </principle>
+    <principle id="P06">
+      <n>Test Edilebilirlik</n>
+      Her executor ve NLU modülü, gerçek ses/mikrofon olmadan test edilebilir.
+      Dependency injection ile bağımlılıklar mock'lanabilir.
+    </principle>
+    <principle id="P07">
+      <n>Türkçe-İngilizce Dil Normalleştirme</n>
+      rule_engine, komutu işlemeden önce her ikisini de normalize eder:
+      küçük harf, Türkçe karakter dönüşümü (ı→i değil, orijinali koru),
+      fazla boşluk temizleme.
+    </principle>
+  </coding_philosophy>
+
+  <!-- ─── BAĞIMLILIK YÖNETİMİ ───────────────────────────────── -->
+  <dependencies>
+    <core>
+      <dep>openWakeWord>=0.6.0</dep>
+      <dep>faster-whisper>=1.0.0</dep>
+      <dep>sounddevice>=0.4.6</dep>
+      <dep>numpy>=1.24.0</dep>
+      <dep>ollama>=0.2.0</dep>
+      <dep>rapidfuzz>=3.0.0</dep>
+      <dep>plyer>=2.1.0</dep>
+      <dep>PyQt6>=6.7.0</dep>
+    </core>
+    <dev>
+      <dep>pytest>=7.0.0</dep>
+      <dep>pytest-qt>=4.0.0</dep>
+      <dep>black>=24.0.0</dep>
+      <dep>ruff>=0.4.0</dep>
+      <dep>mypy>=1.9.0</dep>
+    </dev>
+    <system>
+      <dep>ffmpeg (apt)</dep>
+      <dep>portaudio19-dev (apt)</dep>
+      <dep>libnotify-bin (apt, notify-send için)</dep>
+      <dep>brightnessctl (apt, opsiyonel)</dep>
+      <dep>ollama (snap veya resmi installer)</dep>
+    </system>
+  </dependencies>
+
+  <!-- ─── BRANCH STRATEJİSİ ─────────────────────────────────── -->
+  <git_strategy>
+    <branch name="main">Kararlı, çalışan sürümler</branch>
+    <branch name="develop">Aktif geliştirme</branch>
+    <branch name="feature/*">Her özellik için ayrı dal</branch>
+    <branch name="fix/*">Hata düzeltmeleri</branch>
+    <commit_convention>feat: / fix: / refactor: / docs: / test: (Conventional Commits)</commit_convention>
+  </git_strategy>
+
+</projectstructure>

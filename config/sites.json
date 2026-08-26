@@ -1,0 +1,7 @@
+{
+  "google": "https://www.google.com/search?q={query}",
+  "youtube": "https://www.youtube.com/results?search_query={query}",
+  "github": "https://github.com/search?q={query}",
+  "wikipedia": "https://tr.wikipedia.org/wiki/Special:Search?search={query}",
+  "maps": "https://www.google.com/maps/search/{query}"
+}

@@ -1,0 +1,35 @@
+{
+  "wake_word": {
+    "model_path": "assets/models/hey_gemma.onnx",
+    "threshold": 0.25,
+    "vad_threshold": 0.3
+  },
+  "stt": {
+    "model_size": "small",
+    "language": "tr",
+    "device": "cpu",
+    "compute_type": "int8"
+  },
+  "nlu": {
+    "rule_confidence_threshold": 0.7,
+    "llm_model": "gemma4:e2b",
+    "llm_timeout_seconds": 30
+  },
+  "browser": {
+    "default": "google-chrome",
+    "fallback": "xdg-open"
+  },
+  "notifications": {
+    "enabled": true,
+    "timeout_ms": 3000,
+    "urgency": "normal"
+  },
+  "ui": {
+    "theme": "dark",
+    "start_minimized": false
+  },
+  "logging": {
+    "level": "INFO",
+    "max_history_entries": 10000
+  }
+}

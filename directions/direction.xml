@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<direction>
+
+  <!-- ════════════════════════════════════════════════════════════
+       HEY GEMMA — Kodlama Agent'ı için Direktifler
+       Bu belge; kodu yazacak AI agent'ın bilmesi gereken
+       kritik karar noktalarını, kısıtları ve davranış kurallarını içerir.
+       ════════════════════════════════════════════════════════════ -->
+
+  <!-- ─── GENEL DAVRANIŞLAR ────────────────────────────────────── -->
+  <general_behavior>
+
+    <rule id="G01">
+      Her prompt'ta yalnızca belirtilen modül/dosya yazılır.
+      İstenmediği sürece başka dosyalara dokunulmaz.
+    </rule>
+
+    <rule id="G02">
+      Her yeni dosya oluşturulurken en üste şu başlık yorumu eklenir:
+      # ─────────────────────────────────────────────
+      # hey-gemma / [dosya_yolu]
+      # [Modülün tek cümlelik görevi]
+      # ─────────────────────────────────────────────
+    </rule>
+
+    <rule id="G03">
+      Tüm fonksiyonlar Python type hint kullanır.
+      Tüm public sınıf ve fonksiyonlar Google Style docstring içerir.
+    </rule>
+
+    <rule id="G04">
+      Hiçbir değer hardcode edilmez.
+      Tüm ayarlanabilir değerler ya config/settings.json'dan ya da
+      ilgili config JSON'undan config_manager üzerinden okunur.
+    </rule>
+
+    <rule id="G05">
+      Her subprocess.run() çağrısı:
+      - check=False kullanır (exception yerine returncode kontrol edilir)
+      - capture_output=True ile çıktı yakalanır
+      - timeout parametresi verilir (varsayılan 10sn)
+      - try/except FileNotFoundError + Exception ile sarılır
+    </rule>
+
+    <rule id="G06">
+      Logger her modülde şu şekilde başlatılır:
+      import logging
+      logger = logging.getLogger(__name__)
+      root logger kurulumu sadece utils/logger.py'de yapılır.
+    </rule>
+
+    <rule id="G07">
+      PyQt6 kullanımında:
+      - UI güncellemeleri daima main thread'de yapılır
+      - İş mantığı daima QThread (PipelineWorker) üzerinde çalışır
+      - Thread'ler arası iletişim pyqtSignal ile sağlanır
+      - QApplication.processEvents() çağrısından kaçınılır
+    </rule>
+
+    <rule id="G08">
+      Kod formatı: black + ruff uyumlu.
+      Satır uzunluğu maksimum 100 karakter.
+      Import sırası: stdlib → third-party → local (isort uyumlu).
+    </rule>
+
+  </general_behavior>
+
+  <!-- ─── KRİTİK KARAR NOKTALARI ──────────────────────────────── -->
+  <critical_decisions>
+
+    <decision id="D01" topic="Programlama Dili">
+      <choice>Python 3.11+</choice>
+      <reason>
+        AI/ses kütüphanelerinin (faster-whisper, openWakeWord, ollama) en olgun
+        Python entegrasyonları vardır. PyQt6 ile native GUI mümkündür.
+        Açık kaynak topluluk katkısı için Python okunabilirliği kritiktir.
+      </reason>
+    </decision>
+
+    <decision id="D02" topic="Wake Word Motoru">
+      <choice>openWakeWord (TFLite model)</choice>
+      <reason>
+        Tamamen ücretsiz ve offline. Özel model eğitimi destekler.
+        pvporcupine lisans kısıtlıdır (ticari değil).
+        Snowboy bakımsız (archived).
+      </reason>
+      <implementation>
+        WakeWordListener sınıfı, sounddevice ile 16kHz mono stream açar.
+        Her 1280 sample'lık chunk (80ms) openWakeWord'e iletilir.
+        Model skoru settings.json'daki threshold değeriyle karşılaştırılır.
+        Threshold aşılırsa on_wake_detected callback çağrılır.
+        VAD (Voice Activity Detection) ile gürültü filtresi eklenir.
+      </implementation>
+    </decision>
+
+    <decision id="D03" topic="STT Modeli">
+      <choice>faster-whisper medium modeli (varsayılan)</choice>
+      <reason>
+        Whisper'ın CTranslate2 portu: 4x daha hızlı, daha az RAM.
+        medium: Türkçe için yeterli doğruluk, CPU'da kullanılabilir hız.
+        language="auto" ile Türkçe/İngilizce karma algılanır.
+        Kullanıcı settings.json'dan modeli değiştirebilir (tiny → large-v3).
+      </reason>
+      <implementation>
+        Transcriber sınıfı başlatılırken model yüklenir (lazy loading).
+        transcribe(audio_array: np.ndarray) → str metodu kullanılır.
+        Silence detection: 1.5sn sessizlik sonrası kayıt kesilir.
+        Minimum komut süresi: 0.5sn (çok kısa ses false positive önler).
+      </implementation>
+    </decision>
+
+    <decision id="D04" topic="NLU Router Mantığı">
+      <choice>Kural motoru önce, LLM fallback</choice>
+      <reason>
+        Hız ve güvenilirlik: kural motoru &lt;10ms, LLM 1-5sn.
+        Sık kullanılan komutlar kural motoruyla tutarlı çalışır.
+        LLM yalnızca karmaşık/belirsiz durumlar için tetiklenir.
+      </reason>
+      <routing_logic>
+        ADIM 1: raw_text normalize edilir (lower, strip, multiple spaces).
+        ADIM 2: RuleEngine.match(text) → Intent | None, confidence 0.0–1.0
+          - Eğer confidence >= 0.70: RuleEngine sonucunu döndür.
+          - Eğer 0.40 <= confidence < 0.70: LLMEngine'e hint olarak gönder.
+          - Eğer confidence < 0.40: LLMEngine'e sadece raw_text gönder.
+        ADIM 3: LLMEngine'den dönen JSON parse edilir, Intent'e dönüştürülür.
+        ADIM 4: Her iki motordan da sonuç alınamazsa UNKNOWN_INTENT döner.
+      </routing_logic>
+      <rule_engine_patterns>
+        Pattern'lar commands.json'da tanımlanır. Örnekler:
+        - "(\w+)'[uüyı] aç|(\w+)'i aç|aç (\w+)" → intent: open_app
+        - "(google|youtube|github)'dan (.+) aramasını yap" → intent: web_search
+        - "sesi (kapat|aç|artır|azalt)" → intent: system_volume
+        - "(.+) klasörünü aç" → intent: open_folder
+        Fuzzy matching (rapidfuzz) uygulama isimlerinde kullanılır (ratio>=80).
+      </rule_engine_patterns>
+      <llm_prompt_template>
+        System: "Sen bir masaüstü komut yorumlayıcısısın. Kullanıcının sesli komutunu
+        JSON formatında döndür: {intent_type, slots, confidence}.
+        Geçerli intent tipleri: open_app, close_app, web_search, open_folder,
+        system_volume, system_brightness, lock_screen, unknown.
+        SADECE JSON döndür, açıklama ekleme."
+        User: "[raw_text]"
+      </llm_prompt_template>
+    </decision>
+
+    <decision id="D05" topic="Web Otomasyonu">
+      <choice>URL tabanlı (Selenium/Playwright YOK)</choice>
+      <reason>
+        Selenium kurulumu karmaşıktır, ChromeDriver versiyonu takip gerektirir.
+        URL şablonları ile aynı sonuç elde edilir, çok daha hafif.
+        Kullanıcı zaten "arama yap" istiyor; sonucu okutmak istemiyor.
+      </reason>
+      <implementation>
+        WebManager.open_url(url: str) kullanır:
+          subprocess.run(["google-chrome", url], ...)
+        WebManager.search(site: str, query: str):
+          template = sites.json'dan alınır
+          url = template.format(query=urllib.parse.quote_plus(query))
+          open_url(url)
+        Chrome yoksa xdg-open fallback.
+      </implementation>
+    </decision>
+
+    <decision id="D06" topic="Uygulama Bulucu">
+      <choice>Config önce, sistem taraması fallback</choice>
+      <implementation>
+        AppManager.find_app(name: str) → Optional[str]:
+          1. apps.json'da fuzzy match ara (rapidfuzz, ratio>=80)
+          2. shutil.which(name) dene
+          3. /usr/bin, /usr/local/bin, /opt, ~/.local/bin tara
+          4. locate komutu dene (mevcut ise)
+          5. Bulunamazsa None döndür → hata bildirimi
+        Bulunan yol apps.json'a otomatik kaydedilmez (kullanıcı onayı olmadan).
+        AppScanner.scan_system() → dict[str, str] tüm sistemi tarar ve UI'a sunar.
+      </implementation>
+    </decision>
+
+    <decision id="D07" topic="Çoklu Uygulama Açma">
+      <choice>Thread Pool ile eş zamanlı başlatma</choice>
+      <implementation>
+        "Terminal ve Dosya Yöneticisi'ni aç" gibi komutlarda
+        NLU birden fazla app slot döndürür: slots.apps = ["terminal", "nautilus"]
+        AppManager.open_multiple(apps: list[str]):
+          ThreadPoolExecutor(max_workers=len(apps)) kullanılır.
+          Her uygulama bağımsız thread'de subprocess ile başlatılır.
+      </implementation>
+    </decision>
+
+    <decision id="D08" topic="Hata Yönetimi">
+      <choice>Toast bildirim + log (ikisi birden)</choice>
+      <implementation>
+        ExecutorResult dataclass:
+          success: bool
+          message: str      # Kullanıcıya gösterilecek kısa mesaj
+          error: str | None # Teknik detay, sadece log'a gider
+        Başarı: "✓ chrome açıldı" → normal urgency bildirimi
+        Hata: "✗ uygulama bulunamadı: antigravity" → critical urgency bildirimi
+        UNKNOWN_INTENT: "❓ Komutu anlayamadım" → low urgency bildirimi
+        Tüm sonuçlar history.jsonl'e yazılır.
+      </implementation>
+    </decision>
+
+    <decision id="D09" topic="Autostart">
+      <choice>systemd user service</choice>
+      <implementation>
+        ~/.config/systemd/user/hey-gemma.service dosyası oluşturulur.
+        install.sh: systemctl --user enable hey-gemma && systemctl --user start hey-gemma
+        setup.py install komutu da bu adımı içerir.
+        Servis, hey-gemma Python modülünü doğrudan çalıştırır.
+      </implementation>
+    </decision>
+
+    <decision id="D10" topic="Dağıtım (Deployment)">
+      <choice>Kişisel bilgisayar, taşınabilir config ile</choice>
+      <implementation>
+        config/ dizini tamamen taşınabilir (JSON dosyaları).
+        Model dosyaları assets/models/ altında tutulur.
+        requirements.txt ile çevre kurulur: pip install -r requirements.txt
+        install.sh tüm sistem bağımlılıklarını (apt, ollama) da kurar.
+        Açık kaynak olarak yayınlanacak: .env.example, README detaylı olur.
+      </implementation>
+    </decision>
+
+  </critical_decisions>
+
+  <!-- ─── PROMPT SIRA DÜZENİ ───────────────────────────────────── -->
+  <prompt_sequence>
+    <!-- Agent bu sırayla çalışır; her prompt bir öncekinin çıktısını kullanır -->
+    <prompt order="01">Proje iskeleti ve sanal ortam kurulumu</prompt>
+    <prompt order="02">utils/logger.py + utils/config_manager.py + utils/helpers.py</prompt>
+    <prompt order="03">core/nlu/intent_models.py (dataclass'lar)</prompt>
+    <prompt order="04">core/nlu/rule_engine.py</prompt>
+    <prompt order="05">core/nlu/llm_engine.py</prompt>
+    <prompt order="06">core/nlu/router.py</prompt>
+    <prompt order="07">core/executor/base.py + core/executor/app_manager.py</prompt>
+    <prompt order="08">core/executor/web_manager.py</prompt>
+    <prompt order="09">core/executor/file_manager.py + core/executor/system_manager.py</prompt>
+    <prompt order="10">core/app_scanner.py</prompt>
+    <prompt order="11">core/notifier.py</prompt>
+    <prompt order="12">core/transcriber.py (faster-whisper)</prompt>
+    <prompt order="13">core/listener.py (openWakeWord)</prompt>
+    <prompt order="14">core/pipeline.py (orkestratör)</prompt>
+    <prompt order="15">ui/styles/dark_theme.qss + ui/widgets/status_widget.py</prompt>
+    <prompt order="16">ui/widgets/app_editor_widget.py + ui/widgets/command_editor_widget.py</prompt>
+    <prompt order="17">ui/widgets/log_viewer_widget.py + ui/widgets/settings_widget.py</prompt>
+    <prompt order="18">ui/main_window.py</prompt>
+    <prompt order="19">main.py (giriş noktası, QThread entegrasyonu)</prompt>
+    <prompt order="20">scripts/install_systemd.sh + install.sh + README.md</prompt>
+    <prompt order="21">tests/ (test suite)</prompt>
+  </prompt_sequence>
+
+  <!-- ─── YAPILMAMASI GEREKENLER ───────────────────────────────── -->
+  <anti_patterns>
+    <anti id="A01">global değişken kullanma — config_manager ve dependency injection kullan</anti>
+    <anti id="A02">time.sleep() UI thread'inde kullanma — QTimer veya QThread kullan</anti>
+    <anti id="A03">print() ile debug yapma — logger.debug() kullan</anti>
+    <anti id="A04">subprocess.shell=True kullanma — güvenlik riski, liste argümanı kullan</anti>
+    <anti id="A05">Sabit dosya yolu kullanma (/home/user/...) — pathlib.Path.home() kullan</anti>
+    <anti id="A06">LLM'i her komut için çağırma — önce kural motorunu dene</anti>
+    <anti id="A07">Modeller arası döngüsel import oluşturma</anti>
+    <anti id="A08">UI'dan doğrudan subprocess çağırma — executor katmanını kullan</anti>
+    <anti id="A09">history.jsonl'i tamamını RAM'e yükleme — streaming okuma kullan</anti>
+    <anti id="A10">openWakeWord ve faster-whisper modellerini her istekte yeniden yükleme — singleton pattern kullan</anti>
+  </anti_patterns>
+
+  <!-- ─── ÖZEL DİL NOTLARI ─────────────────────────────────────── -->
+  <language_notes>
+    <note id="L01">
+      Türkçe komutlar için özel normalizasyon:
+      - "Chrome'u" → "chrome" (iyelik eki temizleme: 'u, 'ü, 'yu, 'yü, 'i, 'ı, 'yi, 'yı)
+      - "Google'dan" → "google" (kaynaklık eki: 'dan, 'den, 'tan, 'ten)
+      - "Terminal'i" → "terminal"
+      Bu normalizasyon rule_engine.py'de utils/helpers.py'deki
+      strip_turkish_suffix(word: str) fonksiyonu ile yapılır.
+    </note>
+    <note id="L02">
+      Dil tespiti faster-whisper'a bırakılır (language="auto").
+      NLU katmanı her iki dilde pattern içerir.
+      Tek komut içinde karma dil mümkündür: "Chrome'u aç and search python tutorials"
+    </note>
+    <note id="L03">
+      Uygulama isim eşleştirmesi büyük/küçük harf duyarsız ve fuzzy'dir.
+      "antigravity", "Antigravity", "ANTİGRAVİTY" hepsi eşleşir.
+      Türkçe karakter duyarlılığı: "dosya yöneticisi" = "dosya yoneticisi" (fuzzy ile)
+    </note>
+  </language_notes>
+
+  <!-- ─── TEST STRATEJİSİ ───────────────────────────────────────── -->
+  <test_strategy>
+    <approach>
+      Ses gerektiren testler (listener, transcriber) mock ile izole edilir.
+      Executor testleri subprocess.run'ı mock'lar; gerçek uygulama başlatmaz.
+      NLU testleri örnek komut metinleriyle saf fonksiyon testleridir.
+      UI testleri pytest-qt ile headless modda çalışır.
+    </approach>
+    <coverage_targets>
+      rule_engine.py: %90+
+      router.py: %80+
+      app_manager.py: %80+
+      web_manager.py: %85+
+      config_manager.py: %90+
+    </coverage_targets>
+  </test_strategy>
+
+</direction>
